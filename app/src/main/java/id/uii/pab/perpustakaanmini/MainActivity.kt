@@ -34,11 +34,20 @@ fun PerpustakaanApp() {
         composable("list") {
             // TODO T2: Panggil loadBooks() satu kali saat layar tampil:
             //  LaunchedEffect(Unit) { viewModel.loadBooks() }
+            LaunchedEffect(Unit) {
+                viewModel.loadBooks()
+            }
 
             // TODO T1: Tampilkan BookListScreen dengan:
             //  - books = dummyBooks  (sementara; di T2 ganti dengan viewModel.books)
             //  - isLoading = false  (sementara; di T2 ganti dengan viewModel.isLoading)
             //  - onBookClick = { id -> navController.navigate("detail/$id") }
+            BookListScreen(
+                books = viewModel.books,
+                isLoading = viewModel.isLoading,
+                onBookClick = { id -> navController.navigate("detail/$id") },
+                onReload = { viewModel.loadBooks() }
+            )
         }
 
         // TODO T1: Tambahkan route detail di sini:
@@ -49,5 +58,13 @@ fun PerpustakaanApp() {
         //        (di T2 ganti dengan viewModel.getBookById(bookId))
         //      - onBack = { navController.popBackStack() }
         //  }
+        composable("detail/{bookId}") { backStackEntry ->
+            val bookId = backStackEntry.arguments?.getString("bookId")?.toIntOrNull() ?: 0
+            val book = viewModel.getBookById(bookId)
+            BookDetailScreen(
+                book = book,
+                onBack = { navController.popBackStack() }
+            )
+        }
     }
 }
